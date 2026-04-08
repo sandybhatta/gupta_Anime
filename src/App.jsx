@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
+import { Environment } from '@react-three/drei';
 import Lenis from 'lenis';
 import Cuboid from './components/Cuboid';
 import FloatingLetter from './components/FloatingLetter';
@@ -28,9 +29,23 @@ export default function App() {
 
     const onScroll = () => {
       // Animation plays over first 200vh of scroll space
-      const animRange = window.innerHeight * 2;
+      const animRange = window.innerHeight * 1.5; // Slightly faster transition
       const raw = Math.min(1, window.scrollY / animRange);
-      setProgress(raw);
+      const isEnded = window.scrollY > animRange;
+      
+      useScrollStore.setState({ progress: raw });
+
+      // Handle the "Exit" of the cuboid canvas layer
+      const canvasLayer = document.querySelector('.canvas-fixed');
+      if (canvasLayer) {
+        if (isEnded) {
+          canvasLayer.style.position = 'absolute';
+          canvasLayer.style.top = `${animRange}px`;
+        } else {
+          canvasLayer.style.position = 'fixed';
+          canvasLayer.style.top = '0';
+        }
+      }
 
       // Fade out scroll hint
       if (scrollHintRef.current) {
@@ -55,11 +70,13 @@ export default function App() {
           shadows
           dpr={[1, 2]}
         >
-          <ambientLight intensity={0.52} />
-          <directionalLight position={[-6, 7, 5]}  intensity={1.15} castShadow
+          <ambientLight intensity={0.9} />
+          {/* Light focus 1: Left face */}
+          <directionalLight position={[-12, 10, 5]} intensity={1.8} castShadow
             shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
-          <directionalLight position={[5, -3, 3]}  intensity={0.18} />
-          <directionalLight position={[0, -6, -4]} intensity={0.08} />
+          {/* Light focus 2: Front face */}
+          <directionalLight position={[5, 10, 15]} intensity={2.2} />
+          <Environment preset="city" />
 
           <Suspense fallback={null}>
             <Cuboid />
@@ -83,7 +100,29 @@ export default function App() {
       </div>
 
       {/* ── Scroll driver (creates scroll space for cuboid animation) ── */}
-      <div className="scroll-driver" />
+      <div className="scroll-driver" style={{ height: '300vh' }}></div>
+
+      {/* NEW SECTION: Demonstrates transition */}
+      <div style={{
+        backgroundColor: '#111',
+        height: '100vh',
+        width: '100%',
+        color: '#fff',
+        display: 'flex',
+        flexDirection: 'column',
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: '5rem',
+        textAlign: 'center',
+        zIndex: 2,
+        position: 'relative'
+      }}>
+        <h2 style={{ fontSize: '4rem', fontWeight: 300, marginBottom: '2rem' }}>ARCHITECTURAL INTEGRATION</h2>
+        <p style={{ maxWidth: '600px', fontSize: '1.2rem', lineHeight: 1.6, opacity: 0.8 }}>
+          Beyond the initial installation, our work evolves into the fabric of the building itself. 
+          Minimalist, functional, and inherently architectural.
+        </p>
+      </div>
     </>
   );
 }
