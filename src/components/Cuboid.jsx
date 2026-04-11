@@ -22,65 +22,82 @@ function drawPaper(ctx, w, h) {
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, w, h);
 
-  // Wood grain lines running vertically
-  const grains = Math.round(w * 0.035);
+  // 1. Wood grain lines running vertically - Increased density and micro-detail
+  const grains = Math.round(w * 0.06); // Denser grains
   for (let i = 0; i < grains; i++) {
     let x = Math.random() * w;
     const dk = Math.random() > 0.4;
-    const a = dk ? Math.random() * 0.15 + 0.05 : Math.random() * 0.08 + 0.02;
-    const r = dk ? 110 : 160, g2 = dk ? 80 : 130, b = dk ? 40 : 90;
+    const a = dk ? Math.random() * 0.18 + 0.05 : Math.random() * 0.1 + 0.02;
+    const r = dk ? 90 : 140, g2 = dk ? 60 : 110, b = dk ? 30 : 70;
     ctx.strokeStyle = `rgba(${r},${g2},${b},${a})`;
-    ctx.lineWidth = Math.random() * 3.0 + 0.5;
+    ctx.lineWidth = Math.random() * 2.5 + 0.4; // Slightly thinner, more refined
     ctx.beginPath();
     ctx.moveTo(x, 0);
-    for (let j = 1; j <= 16; j++) { x += (Math.random() - 0.5) * 14; ctx.lineTo(x, (h * j) / 16); }
+    // More segments for organic flow
+    for (let j = 1; j <= 24; j++) { 
+      x += (Math.random() - 0.5) * 12; 
+      ctx.lineTo(x, (h * j) / 24); 
+    }
     ctx.stroke();
   }
 
-  // Wood ring arcs — More prominent and organic
-  const rings = Math.round(Math.max(w, h) * 0.015);
-  for (let i = 0; i < rings; i++) {
-    const cx = Math.random() * w * 1.6 - (w * 0.3);
-    const cy = Math.random() * h * 1.6 - (h * 0.3);
-    const radius = Math.random() * 1200 + 100;
-    const startAngle = Math.random() * Math.PI * 2;
-    const sweep = Math.random() * 2.2 + 0.5;
-    const dk = Math.random() > 0.45;
-    const alpha = dk ? Math.random() * 0.16 + 0.06 : Math.random() * 0.08 + 0.02;
-    ctx.strokeStyle = dk ? `rgba(45,25,12,${alpha})` : `rgba(160,120,80,${alpha})`;
-    ctx.lineWidth = Math.random() * 4.4 + 1.0;
-    ctx.beginPath();
-    ctx.arc(cx, cy, radius, startAngle, startAngle + sweep);
-    ctx.stroke();
-  }
-
-  // Fine pore dots for wood texture
-  const dots = Math.round(w * h * 0.0012);
+  // 2. Fine pore dots for wood texture - Significantly increased density for "texture" feel
+  const dots = Math.round(w * h * 0.0025);
   for (let i = 0; i < dots; i++) {
-    ctx.fillStyle = `rgba(30,15,5,${Math.random() * 0.03})`;
-    ctx.fillRect(Math.random() * w, Math.random() * h, 1, 1);
+    const s = Math.random() * 1.5 + 0.5;
+    ctx.fillStyle = `rgba(25,12,5,${Math.random() * 0.04})`;
+    ctx.fillRect(Math.random() * w, Math.random() * h, s, s);
   }
 
-  // Horizontal tonal bands for natural wood color variation
-  const bands = Math.round(h * 0.002);
+  // 3. Wood knots / irregularities (Subtle dark patches)
+  const knots = Math.round(w * h * 0.000005);
+  for (let i = 0; i < knots; i++) {
+    const kx = Math.random() * w;
+    const ky = Math.random() * h;
+    const kw = Math.random() * 40 + 20;
+    const kh = Math.random() * 80 + 40;
+    const kg = ctx.createRadialGradient(kx, ky, 0, kx, ky, kw);
+    kg.addColorStop(0, 'rgba(40,20,10,0.15)');
+    kg.addColorStop(1, 'rgba(40,20,10,0)');
+    ctx.fillStyle = kg;
+    ctx.save();
+    ctx.translate(kx, ky);
+    ctx.rotate(Math.random() * Math.PI);
+    ctx.scale(1, 2); // Elongated knots
+    ctx.fillRect(-kw, -kw, kw*2, kw*2);
+    ctx.restore();
+  }
+
+  // 4. Horizontal tonal bands for natural wood color variation
+  const bands = Math.round(h * 0.003);
   for (let i = 0; i < bands; i++) {
     const y = Math.random() * h;
-    const hg = ctx.createLinearGradient(0, y - 4, 0, y + 6);
+    const hg = ctx.createLinearGradient(0, y - 8, 0, y + 12);
     const light = Math.random() > 0.5;
     hg.addColorStop(0, 'rgba(0,0,0,0)');
-    hg.addColorStop(0.5, light ? `rgba(200,160,110,${Math.random() * 0.05})` : `rgba(80,50,20,${Math.random() * 0.04})`);
+    hg.addColorStop(0.5, light ? `rgba(210,170,120,${Math.random() * 0.06})` : `rgba(70,40,15,${Math.random() * 0.05})`);
     hg.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = hg;
-    ctx.fillRect(0, y - 4, w, 10);
+    ctx.fillRect(0, y - 8, w, 20);
   }
+
+  // 5. Overall micro-noise for "wood surface" feel
+  ctx.save();
+  ctx.globalCompositeOperation = 'overlay';
+  for (let i = 0; i < 5000; i++) {
+    const nx = Math.random() * w, ny = Math.random() * h;
+    const na = Math.random() * 0.03;
+    ctx.fillStyle = Math.random() > 0.5 ? `rgba(255,255,255,${na})` : `rgba(0,0,0,0.02)`;
+    ctx.fillRect(nx, ny, 1, 1);
+  }
+  ctx.restore();
 }
 
 function setInk(ctx) {
-  ctx.fillStyle = '#1c1c1c';
-  ctx.shadowColor = 'rgba(255,255,255,0.6)';
-  ctx.shadowOffsetY = 2.5;
-  ctx.shadowOffsetX = 0;
-  ctx.shadowBlur = 1.0;
+  ctx.fillStyle = '#000';
+  ctx.shadowColor = 'transparent';
+  ctx.shadowOffsetY = 0;
+  ctx.shadowBlur = 0;
 }
 function clearShadow(ctx) {
   ctx.shadowColor = 'transparent';
@@ -200,7 +217,7 @@ function drawJustifiedLine(ctx, words, x, y, width, baseFontSize) {
     ctx.font = `500 ${fontSize}px ${f}`;
     wordWidths = words.map(w => {
       if (typeof w === 'string') return ctx.measureText(w).width;
-      return w.width || 0;
+      return (w.width || 0) * (fontSize / baseFontSize);
     });
     const totalWordWidth = wordWidths.reduce((a, b) => a + b, 0);
     totalSpace = width - totalWordWidth;
@@ -219,7 +236,7 @@ function drawJustifiedLine(ctx, words, x, y, width, baseFontSize) {
     if (typeof w === 'string') {
       ctx.fillText(w, currentX, y);
     } else if (w.draw) {
-      w.draw(ctx, currentX + (w.width || 0)/2, y, fontSize / baseFontSize);
+      w.draw(ctx, currentX + wordWidths[i] / 2, y, fontSize / baseFontSize);
     }
     currentX += wordWidths[i] + gap;
   });
@@ -229,14 +246,16 @@ function getMaterials() {
   console.log("Cuboid: getMaterials calling...");
   if (g_materials) return { main: g_materials, cap: g_blackCapMat };
 
-  const f = '"Nippo Variable", "Inter Tight", "Arial Narrow", Helvetica, sans-serif';
+  const fH = '"Nippo Variable", sans-serif';
+  const fB = '"Sharpie Variable", sans-serif';
+  const f = fB;
 
   // ─── Poster geometry ───
   const LW = 1800;   // left face width
   const FW = 3000;   // front face width
   const RW = 1800;   // right face width
   const PW = LW + FW + RW;  // 6600 total
-  const PH = 6600;   // Increased further to ensure last line fits
+  const PH = 6600;   // Improved height
   const FX = LW;     // front zone x-offset (1800)
   const RX = LW + FW; // right zone x-offset (4800)
 
@@ -255,75 +274,65 @@ function getMaterials() {
   ═══════════════════════════════════════════ */
 
   // Company name (top-left corner)
-  c.font = `600 32px ${f}`;
-  c.fillText('Bigpicture Company', 40, 70);
-  c.fillText('We share', 40, 110);
-  c.fillText('Our pleasure', 40, 150);
+  c.font = `900 32px ${fB}`;
+  c.fillText('Gupta Woods & Interiors', 40, 70);
+  c.fillText('Custom Furniture', 40, 110);
+  c.fillText('Premium Interiors', 40, 150);
 
-  // 08-2018, START
-  c.font = `600 130px ${f}`;
-  c.fillText('08-2018, START', 40, 600);
+  // 08-1994, EST. (Updated from Bigpicture start date)
+  c.font = `900 130px ${fH}`;
+  c.fillText('08-1994, EST.', 40, 600);
 
-  // BIGPICTURE with smiley replacing ©/C
+  // GUPTA WOODS (Replacing BIGPICTURE)
   const lb = 280;
-  c.font = `900 ${lb}px ${f}`;
-  try { c.letterSpacing = '-10px'; } catch (_) { /* Firefox */ }
-  const biW = c.measureText('BIGPI').width;
-  const biY = 850;
-  c.fillText('BIGPI', 40, biY);
-
-  const smR = lb * 0.35;
-  const smCX = 40 + biW + smR - 10;
-  const smCY = biY - lb * 0.38;
-  try { c.letterSpacing = '0px'; } catch (_) {}
-  drawSmiley(c, smCX, smCY, smR, lb * 0.05);
-
-  c.font = `900 ${lb}px ${f}`;
+  c.font = `900 ${lb}px ${fH}`;
   try { c.letterSpacing = '-10px'; } catch (_) {}
-  c.fillText('TURE', smCX + smR - 10, biY);
+  const biY = 850;
+  c.fillText('GUPTA', 40, biY);
+  c.fillText('WOODS', 40, biY + 280);
   try { c.letterSpacing = '0px'; } catch (_) {}
 
-  // PLEASURE with oval ring
-  c.font = `500 100px ${f}`;
-  const plW = c.measureText('PLEASURE').width;
-  c.fillText('PLEASURE', 450, 1450);
+  // CRAFTED with oval ring
+  c.font = `900 100px ${fB}`;
+  const plW = c.measureText('CRAFTED').width;
+  c.fillText('CRAFTED', 450, 1450);
   drawOval(c, 450 + plW / 2, 1450 - 35, plW / 2 + 50, 75, 3.5);
 
-  // Body paragraph
-  c.font = `400 36px ${f}`;
+  // Body paragraph (Updated for Gupta Woods)
+  c.font = `900 36px ${fB}`; // Bolder as requested
   clearShadow(c);
-  c.fillStyle = '#444';
-  wrapText(c, 'The energy that BPCO translates into clients success. BPCO defines the necessary strategy looking for clients growth stages and offers creative solutions to achieve it.', 100, 1750, LW - 300, 52);
-  wrapText(c, 'BPCO brought out in brand identities and campaign visuals. They leave the power of BPCO through bold, creative, and cutting-edge advertising.', 100, 2020, LW - 300, 52);
+  c.fillStyle = '#000'; // Black as requested
+  wrapText(c, 'The timeless warmth of wood meets architectural precision. Gupta Woods & Interiors creates living spaces that resonate with natural elegance and bespoke craftsmanship.', 100, 1750, LW - 300, 52);
+  wrapText(c, 'From heritage-inspired furniture to modern minimalist interiors, every piece is a testament to quality. We transform raw timber into soulful environments.', 100, 2020, LW - 300, 52);
   setInk(c);
 
   // Bottom box with company info
   const bxT = 2300, bxH = 260, bxW = 1000;
-  c.strokeStyle = '#1c1c1c';
-  c.lineWidth = 3;
+  c.strokeStyle = '#000';
+  c.lineWidth = 4; // Bolder border
   c.strokeRect(40, bxT, bxW, bxH);
   c.beginPath(); c.moveTo(130, bxT); c.lineTo(130, bxT + bxH); c.stroke();
   c.beginPath(); c.moveTo(40, bxT + bxH / 1.5); c.lineTo(40 + bxW, bxT + bxH / 1.5); c.stroke();
 
   c.save();
   c.translate(88, bxT + bxH / 1.5); c.rotate(-Math.PI / 2);
-  c.font = `600 24px ${f}`; c.textAlign = 'center';
-  c.fillText('\u00A9BPCO', 0, 8);
+  c.font = `900 24px ${fB}`; c.textAlign = 'center';
+  c.fillText('\u00A9GUPTA', 0, 8);
   c.restore();
 
   c.textAlign = 'left';
-  c.font = `500 24px ${f}`;
+  c.font = `900 24px ${fB}`;
   clearShadow(c);
-  c.fillStyle = '#444';
-  c.fillText('ADVERTISING AGENCY SPECIALIZING', 158, bxT + 45);
-  c.fillText('IN PLANNING, PRODUCTION, AND', 158, bxT + 80);
-  c.fillText('OUTDOOR ADVERTISEMENTS', 158, bxT + 115);
+  c.fillStyle = '#000';
+  c.fillText('INTERIOR DESIGN SPECIALIZING', 158, bxT + 45);
+  c.fillText('IN BESPOKE FURNITURE, SPATIAL', 158, bxT + 80);
+  c.fillText('PLANNING, AND LUXURY HOMES', 158, bxT + 115);
   setInk(c);
-  c.font = `700 32px ${f}`;
-  c.fillText('BIGPICTURE COMPANY', 158, bxT + bxH - 35);
+  c.font = `900 32px ${fB}`;
+  c.fillText('GUPTA WOODS & INTERIORS', 158, bxT + bxH - 35);
   c.textAlign = 'right';
-  c.font = `600 32px ${f}`;
-  c.fillText('08', 40 + bxW - 20, bxT + bxH - 35);
+  c.font = `900 32px ${fB}`;
+  c.fillText('94', 40 + bxW - 20, bxT + bxH - 35);
   c.textAlign = 'left';
 
   /* ═══════════════════════════════════════════
@@ -331,185 +340,181 @@ function getMaterials() {
   ═══════════════════════════════════════════ */
 
   // ─── Header bar ───
-  c.font = `600 36px ${f}`;
-  c.fillText('Creativity_agency', FX + 400, 100);
-  c.fillText('Offline_marketing', FX + 1850, 100);
+  c.font = `900 36px ${fB}`;
+  c.fillText('Luxury_Woods', FX + 400, 100);
+  c.fillText('Bespoke_Interiors', FX + 1850, 100);
 
-  // Seoul, Korea + globe (right edge of front → bleeds toward right zone)
-  drawGlobe(c, FX + 2720, 90, 42, 2.5);
+  // New Delhi, India + globe
+  drawGlobe(c, FX + 2660, 90, 42, 2.5);
   c.textAlign = 'right';
-  c.fillText('Seoul, Korea', FX + FW - 60, 100);
+  c.font = `900 36px ${fB}`;
+  c.fillText('New Delhi, India', FX + FW - 60, 100);
   c.textAlign = 'left';
 
   // Address block (dashed border)
   c.save();
   clearShadow(c);
   c.setLineDash([8, 6]);
-  c.strokeStyle = '#555';
+  c.strokeStyle = '#000';
   c.lineWidth = 2;
   c.strokeRect(FX + 620, 140, 860, 130);
   c.restore();
   setInk(c);
-  c.font = `400 28px ${f}`;
+  c.font = `900 28px ${fB}`;
   c.textAlign = 'center';
   clearShadow(c);
-  c.fillStyle = '#555';
-  c.fillText('W75F', FX + 1050, 175);
-  c.fillText('Itaewon-ro 20-ga-gil Yongsan', FX + 1050, 210);
-  c.fillText('Republic of Korea', FX + 1050, 245);
+  c.fillStyle = '#000';
+  c.fillText('BLOCK 4, DEFENCE COLONY', FX + 1050, 175);
+  c.fillText('New Delhi, 110024', FX + 1050, 210);
+  c.fillText('Republic of India', FX + 1050, 245);
   setInk(c);
   c.textAlign = 'left';
 
   // ─── Right-side info panel (positioned near front-right edge) ───
-  // Globe
   drawGlobe(c, FX + 2150, 200, 55, 2.5);
-  // Company name
   c.textAlign = 'right';
-  c.font = `500 30px ${f}`;
-  c.fillText('Bigpicture company', FX + FW - 80, 200);
-  c.fillText('We share', FX + FW - 80, 235);
-  c.fillText('Our pleasure', FX + FW - 80, 270);
+  c.font = `900 30px ${fB}`;
+  c.fillStyle = '#000';
+  c.fillText('Gupta Woods & Interiors', FX + FW - 80, 200);
+  c.fillText('Design. Build.', FX + FW - 80, 235);
+  c.fillText('Inhabit.', FX + FW - 80, 270);
   c.textAlign = 'left';
 
   // Manifesto paragraph
-  c.font = `400 32px ${f}`;
+  c.font = `900 32px ${fB}`;
   clearShadow(c);
-  c.fillStyle = '#444';
-  wrapText(c, 'Diversity breathe life into our existence. to embrace this, we venture beyond our familiar comfort zones, exploring greater pleasures and sharing these experiences with others through the medium of business', FX + 2100, 380, 800, 50);
+  c.fillStyle = '#000';
+  wrapText(c, 'Natural textures define our design philosophy. We merge architectural integrity with soulful craftsmanship to build spaces that feel like home. Every grain tells a unique story.', FX + 2100, 380, 800, 50);
   setInk(c);
 
   // Korean text + brand line
-  c.font = `700 68px ${f}`;
-  c.fillText('\uD070\uADF8\uB9BC\uCEF4\uD37C\uB2C8', FX + 2250, 950);
+  c.font = `700 48px ${f}`;
+  c.fillText('GUPTA WOODS & INTERIORS', FX + 2150, 950);
   c.font = `500 28px ${f}`;
-  c.fillText('WE SPECIALIZE IN CREATING DISTINCTIVE BRAND', FX + 2150, 1000);
-  c.fillText('IDENTITIES THAT MAKE BUSINESSES SHINE', FX + 2150, 1040);
+  c.fillText('WE CRAFT EXTRAORDINARY WOODEN SPACES AND', FX + 2150, 1000);
+  c.fillText('BESPOKE FURNITURE ADAPTED TO YOUR LIFESTYLE', FX + 2150, 1040);
 
-  // ─── PEOPLE ─── (left-aligned, large)
-  const bigH = `900 380px ${f}`;
-  const sub = `500 44px ${f}`;
+  // ─── PEOPLE ─── (left-aligned, large, Bold Sharpie for body)
+  const bigH = `900 380px ${fH}`;
+  const sub = `900 44px ${fB}`;
 
   c.font = bigH;
   try { c.letterSpacing = '-10px'; } catch (_) {}
-  c.fillText('PEOPLE', FX + 700, 600);
+  c.fillText('PEOPLE', FX + 700, 800);
   try { c.letterSpacing = '0px'; } catch (_) {}
 
   c.font = sub;
   c.textAlign = 'center';
-  c.fillText('WE SPECIALIZE \u00B7 PLANNING \u00B7 OUTDOOR', FX + 1500, 690);
-  c.fillText('ADVERTISING \u00B7 PROMOTION EVENT', FX + 1500, 740);
+  c.fillText('WE SPECIALIZE \u00B7 WOODWORK \u00B7 SPATIAL', FX + 1500, 890);
+  c.fillText('DESIGN \u00B7 ARCHITECTURAL BESPOKE', FX + 1500, 940);
   c.textAlign = 'left';
 
   // ─── BRAND ───
   c.font = bigH;
   try { c.letterSpacing = '-10px'; } catch (_) {}
-  c.fillText('BRAND', FX + 750, 1150);
+  c.fillText('BRAND', FX + 750, 1350);
   try { c.letterSpacing = '0px'; } catch (_) {}
 
   c.font = sub;
   c.textAlign = 'center';
-  c.fillText('WE WELCOME CREATING NEW IDEAS', FX + 1500, 1240);
-  c.fillText('AND SHARING THEM WITH PEOPLE', FX + 1500, 1290);
+  c.fillText('WE WELCOME CREATING NEW SPACES', FX + 1500, 1440);
+  c.fillText('AND SHARING THEM WITH YOU', FX + 1500, 1490);
   c.textAlign = 'left';
 
   // ─── PLEASURE ───
   c.font = bigH;
   try { c.letterSpacing = '-10px'; } catch (_) {}
-  c.fillText('PLEASURE', FX + 500, 1750);
+  c.fillText('PLEASURE', FX + 500, 1950);
   try { c.letterSpacing = '0px'; } catch (_) {}
 
   c.font = sub;
   c.textAlign = 'center';
-  c.fillText('WE SHARE OUR PLEASURE', FX + 1500, 1850);
+  c.fillText('WE SHARE OUR PASSION', FX + 1500, 2050);
   c.textAlign = 'left';
 
   // PLEASE · SCROLL · DOWN
-  c.font = `400 32px ${f}`;
-  clearShadow(c);
-  c.fillStyle = '#666';
+  c.font = `900 32px ${fB}`;
+  c.fillStyle = '#000';
   c.textAlign = 'center';
-  c.fillText('PLEASE \u00B7 SCROLL \u00B7 DOWN', FX + 1500, 2080);
+  c.fillText('PLEASE \u00B7 SCROLL \u00B7 DOWN', FX + 1500, 2200);
   setInk(c);
   c.textAlign = 'left';
 
-  // ─── 4-pointed sparkle stars ───
-  const stars = [
-    [FX + 520, 2200, 28, 7], [FX + 880, 2265, 22, 5],
-    [FX + 1180, 2185, 32, 8], [FX + 1550, 2250, 26, 6],
-    [FX + 1920, 2195, 30, 7], [FX + 2300, 2260, 24, 6],
-    [FX + 2650, 2210, 28, 7],
-  ];
-  stars.forEach(([sx, sy, o, i]) => drawStar4(c, sx, sy, o, i));
+  // ─── Stars (Straight Line, Increased Count) ───
+  const starY = 2350;
+  const starCount = 11;
+  const starPadding = 250;
+  const starWidth = FW - starPadding * 2;
+  for (let i = 0; i < starCount; i++) {
+    const sx = FX + starPadding + (i / (starCount - 1)) * starWidth;
+    drawStar4(c, sx, starY, 28, 7);
+  }
 
-  // [01-N INTRODUCTION] section label
-  c.font = `500 38px ${f}`;
-  clearShadow(c);
-  c.fillStyle = '#888';
+  // [01-N INTRODUCTION]
+  c.font = `900 38px ${fB}`;
+  c.fillStyle = '#000';
   c.textAlign = 'center';
-  c.fillText('[01-N INTRODUCTION]', FX + 1500, 2420);
+  c.fillText('[01-N INTRODUCTION]', FX + 1500, 2550);
   setInk(c);
   c.textAlign = 'left';
 
-  // ─── TEXT WALL (using absolute tightly packed grid mapping) ───
-  const tw = `500 220px ${f}`;
+  // ─── TEXT WALL ───
+  const tw = `900 220px ${fB}`;
   c.font = tw;
   try { c.letterSpacing = '-4px'; } catch (e) {}
 
-  let yB = 3000;
-  const padding = 100; // Slightly less padding for more impact
+  let yB = 3200;
+  const padding = 100;
   const targetW = FW - 2 * padding;
   const startX = FX + padding;
-  const baseF = 205; // Slightly smaller base to help fit
+  const baseF = 205;
 
-  // Helper objects for drawJustifiedLine (with scale support)
-  const globeIcon = { width: 180, draw: (ctx, x, y, s=1) => drawGlobe(ctx, x, y - 65*s, 85*s, 3.5*s) };
-  const ovalComes = { width: 680, draw: (ctx, x, y, s=1) => {
-    const word = 'COMES'; const w = ctx.measureText(word).width;
+  const globeIcon = { width: 180, draw: (ctx, x, y, s=1) => drawGlobe(ctx, x, y - 65*s, 85*s, 4*s) };
+  const ovalComes = { width: 820, draw: (ctx, x, y, s=1) => {
+    ctx.save();
+    const word = 'COMES'; 
+    ctx.font = `900 ${205*s}px ${fB}`;
+    const w = ctx.measureText(word).width;
     ctx.fillText(word, x - w/2, y);
-    drawOval(ctx, x, y - 75*s, w/2 + 60*s, 100*s, 4.5*s);
-  }};
-  const checkerIcon = { width: 220, draw: (ctx, x, y, s=1) => drawChecker(ctx, x - 110*s, y - 190*s, 26*s, 10, 8) };
-  const smallText = { width: 350, draw: (ctx, x, y, s=1) => {
-    ctx.save();
-    ctx.font = `600 ${32*s}px ${f}`; try { ctx.letterSpacing = '-1px'; } catch(e){}
-    ctx.fillText('ADVERTISEMENTS', x - 175*s, y - 80*s);
-    ctx.fillText('CREATIVEAGENCY', x - 175*s, y - 40*s);
-    ctx.fillText('OFFLINE MARKETING', x - 175*s, y);
+    drawOval(ctx, x, y - 75*s, w/2 + 80*s, 110*s, 5*s);
     ctx.restore();
   }};
-  const infinityIcon = { width: 200, draw: (ctx, x, y, s=1) => {
+  const checkerIcon = { width: 260, draw: (ctx, x, y, s=1) => drawChecker(ctx, x - 130*s, y - 190*s, 26*s, 10, 8) };
+  const smallText = { width: 300, draw: (ctx, x, y, s=1) => {
     ctx.save();
-    ctx.font = `400 ${200*s}px serif`; ctx.fillStyle = '#ddd'; clearShadow(ctx);
-    ctx.fillText('\u221E', x - 100*s, y);
+    ctx.font = `900 ${32*s}px ${fB}`;
+    ctx.fillText('ADVERTISEMENTS', x - 150*s, y - 80*s);
+    ctx.fillText('GUPTA WOODS', x - 150*s, y - 40*s);
+    ctx.fillText('ARCHITECTURAL', x - 150*s, y);
+    ctx.restore();
+  }};
+  const infinityIcon = { width: 220, draw: (ctx, x, y, s=1) => {
+    ctx.save();
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 14 * s;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    const r = 45 * s;
+    const dy = -85 * s;
+    ctx.arc(x - r, y + dy, r, 0.5 * Math.PI, 1.5 * Math.PI);
+    ctx.arc(x + r, y + dy, r, 1.5 * Math.PI, 0.5 * Math.PI);
+    ctx.closePath();
+    ctx.stroke();
     ctx.restore();
   }};
 
-  // Line 1: WE SHARE OUR PLEASURE WHEN
-  drawJustifiedLine(c, ['WE', 'SHARE', 'OUR', 'PLEASURE', 'WHEN'], startX, yB, targetW, baseF);
-
-  yB += 280; // Increased spacing for 6.6 height
-  // Line 2: SOMEONE ELSE IS [GLOBE] NEEDED
-  drawJustifiedLine(c, ['SOMEONE', 'ELSE', 'IS', globeIcon, 'NEEDED'], startX, yB, targetW, baseF);
-
+  drawJustifiedLine(c, ['WE', 'CRAFT', 'YOUR', 'DREAM', 'HOMES'], startX, yB, targetW, baseF);
   yB += 280;
-  // Line 3: THAT JOY [OVAL(COMES)] BACK TO US
-  drawJustifiedLine(c, ['THAT', 'JOY', ovalComes, 'BACK', 'TO', 'US'], startX, yB, targetW, baseF);
-
+  drawJustifiedLine(c, ['EVERY', 'PLANK', 'IS', globeIcon, 'LEGACY'], startX, yB, targetW, baseF);
   yB += 280;
-  // Line 4: AGAIN AND WE RESPECTIVE [CHECKER]
-  drawJustifiedLine(c, ['AGAIN', 'AND', 'WE', 'RESPECTIVE', checkerIcon], startX, yB, targetW, baseF);
-
+  drawJustifiedLine(c, ['NATURAL', 'WOOD', ovalComes, 'ALIVE', 'IN', 'SPACES'], startX, yB, targetW, baseF);
   yB += 280;
-  // Line 5: WORD [SMALL_BLOCK] LIKE THESE POSITIVE
-  drawJustifiedLine(c, ['WORD', smallText, 'LIKE', 'THESE', 'POSITIVE'], startX, yB, targetW, baseF);
-
+  drawJustifiedLine(c, ['PRECISION', 'MEETS', 'ART', 'WITH', checkerIcon], startX, yB, targetW, baseF);
   yB += 280;
-  // Line 6: CONSIDERATION KIND SHAPE
-  drawJustifiedLine(c, ['CONSIDERATION', 'KIND', 'SHAPE'], startX, yB, targetW, baseF);
-
+  drawJustifiedLine(c, ['SOUL', smallText, 'INTO', 'EVERY', 'GRAIN'], startX, yB, targetW, baseF);
   yB += 280;
-  // Line 7: ENERGY HAPPY PET [INFINITY] PEOPLE
-  drawJustifiedLine(c, ['ENERGY', 'HAPPY', 'PET', infinityIcon, 'PEOPLE'], startX, yB, targetW, baseF);
+  drawJustifiedLine(c, ['TRADITION', 'STYLE', 'GRACE'], startX, yB, targetW, baseF);
+  yB += 280;
+  drawJustifiedLine(c, ['LUXURY', 'WARMTH', 'LIFE', infinityIcon, 'PEOPLE'], startX, yB, targetW, baseF);
   
   try { c.letterSpacing = '0px'; } catch (e) {}
 
@@ -522,20 +527,20 @@ function getMaterials() {
   // Continuation of the Seoul/Korea header
   drawGlobe(c, RX + 100, 90, 42, 2.5);
   c.font = `600 36px ${f}`;
-  c.fillText('Seoul, Korea', RX + 180, 100);
+  c.fillText('New Delhi, India', RX + 180, 100);
 
   // Faint branding text for visual continuity
   c.font = `500 30px ${f}`;
   clearShadow(c);
   c.fillStyle = '#bbb';
-  c.fillText('Bigpicture company', RX + 100, 300);
-  c.fillText('We share Our pleasure', RX + 100, 340);
+  c.fillText('Gupta woods & interiors', RX + 100, 300);
+  c.fillText('We craft your spaces', RX + 100, 340);
   c.fillStyle = '#ddd';
   c.font = `700 120px ${f}`;
-  c.fillText('BPCO', RX + 200, 800);
+  c.fillText('GUPTA', RX + 200, 800);
   c.font = `400 32px ${f}`;
   c.fillStyle = '#ccc';
-  wrapText(c, 'PLANNING \u00B7 OUTDOOR ADVERTISING \u00B7 PROMOTION EVENT \u00B7 CREATIVE AGENCY', RX + 100, 1000, RW - 200, 48);
+  wrapText(c, 'FURNITURE \u00B7 INTERIOR DESIGN \u00B7 SPATIAL DESIGN \u00B7 CUSTOM CRAFTSMANSHIP', RX + 100, 1000, RW - 200, 48);
   setInk(c);
 
   /* ═══════════════════════════════════════════
@@ -586,7 +591,9 @@ function getMaterials() {
     color: '#121212', 
     roughness: 0.15, 
     metalness: 1.0,
-    envMapIntensity: 1.2
+    envMapIntensity: 1.2,
+    transparent: true,
+    opacity: 1
   });
 
   return { main: g_materials, cap: g_blackCapMat };
@@ -594,7 +601,7 @@ function getMaterials() {
 
 
 
-function Face({ map, position, rotation, args }) {
+function Face({ map, position, rotation, args, opacity = 1 }) {
   return (
     <mesh position={position} rotation={rotation}>
       <planeGeometry args={args} />
@@ -606,6 +613,7 @@ function Face({ map, position, rotation, args }) {
         metalness={0.1}
         polygonOffset
         polygonOffsetFactor={-1}
+        opacity={opacity}
       />
     </mesh>
   );
@@ -617,27 +625,30 @@ function Face({ map, position, rotation, args }) {
 
 export default function Cuboid() {
   const meshRef = useRef();
+  const progress = useScrollStore((s) => s.progress) || 0;
   const { main: materials, cap: blackCapMat } = getMaterials();
 
   useFrame((_, delta) => {
     if (!meshRef.current) return;
     const progress = useScrollStore.getState().progress || 0;
 
-    const targetRotY = 38 * (1 - progress) * (Math.PI / 180);
+    const targetRotY = 38 * (1 - Math.min(progress, 1)) * (Math.PI / 180);
     // Limit scale to 1.35 to avoid cutting off edges on small viewports
     const targetScale = 1.0 + Math.min(progress, 0.9) * 0.35;
-    // Start with top edge at screen center (y=0). Since height is 6.6, center is at -3.3
-    const targetPosY = -3.3 + progress * 5.8;
-
+    // Move up until bottom (targetPosY - 3.3) is at screen center (0).
+    // Apply a slight power curve to keep it lower for longer initially
+    const targetPosY = progress > 1.0 ? 50 : -3.3 + Math.pow(progress, 1.2) * 6.6; 
+    
     meshRef.current.rotation.y = MathUtils.damp(meshRef.current.rotation.y, targetRotY, 5.5, delta);
     meshRef.current.position.y = MathUtils.damp(meshRef.current.position.y, targetPosY, 5.5, delta);
-    meshRef.current.scale.x = MathUtils.damp(meshRef.current.scale.x, targetScale, 5.5, delta);
-    meshRef.current.scale.y = MathUtils.damp(meshRef.current.scale.y, targetScale, 5.5, delta);
-    meshRef.current.scale.z = MathUtils.damp(meshRef.current.scale.z, targetScale, 5.5, delta);
+    meshRef.current.scale.setScalar(MathUtils.damp(meshRef.current.scale.x, targetScale, 5.5, delta));
   });
 
+  const isVisible = progress <= 1.05;
+  const opacity = progress < 0.9 ? 1 : Math.max(0, Math.min(1, (1.0 - progress) / 0.1));
+
   return (
-    <group ref={meshRef}>
+    <group ref={meshRef} visible={isVisible}>
       {/* Main Cuboid Body (Rounded Corners, Paper/Wood Texture) */}
       {/* Main Cuboid Body (Rounded Corners, Paper/Wood Texture) */}
       <RoundedBox
@@ -647,24 +658,35 @@ export default function Cuboid() {
         smoothness={10}
         castShadow
       >
-        <meshStandardMaterial color="#8d5524" roughness={0.8} metalness={0.1} />
+        <meshStandardMaterial 
+          color="#8d5524" 
+          roughness={0.8} 
+          metalness={0.1} 
+          transparent 
+          opacity={opacity} 
+        />
       </RoundedBox>
 
       {/* Face Text/Art Overlays (Reverted to stable planes) */}
       <group position={[0, -0.025, 0]}>
         {/* Front - slightly narrower to show body rounding */}
-        <Face map={materials.textures.front} position={[0, 0, 0.901]} args={[2.92, 6.52]} />
+        <Face map={materials.textures.front} position={[0, 0, 0.901]} args={[2.92, 6.52]} opacity={opacity} />
         {/* Left */}
-        <Face map={materials.textures.left} position={[-1.501, 0, 0]} rotation={[0, -Math.PI / 2, 0]} args={[1.72, 6.52]} />
+        <Face map={materials.textures.left} position={[-1.501, 0, 0]} rotation={[0, -Math.PI / 2, 0]} args={[1.72, 6.52]} opacity={opacity} />
         {/* Right */}
-        <Face map={materials.textures.right} position={[1.501, 0, 0]} rotation={[0, Math.PI / 2, 0]} args={[1.72, 6.52]} />
+        <Face map={materials.textures.right} position={[1.501, 0, 0]} rotation={[0, Math.PI / 2, 0]} args={[1.72, 6.52]} opacity={opacity} />
       </group>
 
-      {/* Metallic Cap (Standard Box for absolute sharpness) */}
+      {/* Metallic Cap (RoundedBox for seamless premium feel) */}
       <group position={[0, 3.3, 0]}>
-         <mesh position={[0, -0.15, 0]} material={blackCapMat}>
-            <boxGeometry args={[3.08, 0.3, 1.88]} />
-         </mesh>
+         <RoundedBox
+            args={[3.08, 0.3, 1.88]}
+            position={[0, -0.15, 0]}
+            radius={0.05} // Subtle rounding
+            smoothness={8}
+         >
+            <meshStandardMaterial {...blackCapMat} opacity={opacity} transparent />
+         </RoundedBox>
       </group>
     </group>
   );

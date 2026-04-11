@@ -20,9 +20,15 @@
   --font: 'Nippo Variable', 'Inter Tight', Helvetica, Arial, sans-serif;
 }
 
-* { box-sizing: border-box; margin: 0; padding: 0; }
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-html { scroll-behavior: auto; }
+html {
+  scroll-behavior: auto;
+}
 
 body {
   background: var(--bg);
@@ -31,6 +37,8 @@ body {
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  /* Disable default cursor for custom coded replacement */
+  cursor: none;
 }
 
 /* Fixed 3D canvas layer */
@@ -39,8 +47,9 @@ body {
   inset: 0;
   width: 100vw;
   height: 100vh;
-  z-index: 1;
-  pointer-events: none;
+  z-index: 100;
+  pointer-events: auto;
+  /* Enable for interaction, ensure items don't block scroll */
   animation: fadeIn 1.2s ease both;
 }
 
@@ -77,9 +86,20 @@ body {
   box-shadow: 0 2px 24px rgba(0, 0, 0, 0.04);
   animation: slideDown 0.9s ease 0.5s both;
 }
-.ui-nav span { cursor: pointer; transition: opacity 0.2s; }
-.ui-nav span:not(.sep):hover { opacity: 0.4; }
-.ui-nav .sep { opacity: 0.3; pointer-events: none; }
+
+.ui-nav span {
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.ui-nav span:not(.sep):hover {
+  opacity: 0.4;
+}
+
+.ui-nav .sep {
+  opacity: 0.3;
+  pointer-events: none;
+}
 
 /* Scroll hint */
 .ui-scroll {
@@ -104,6 +124,7 @@ body {
   pointer-events: none;
   overflow: hidden;
 }
+
 .star {
   position: absolute;
   font-size: 1.3rem;
@@ -114,20 +135,53 @@ body {
 
 /* Keyframes */
 @keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-@keyframes slideDown {
-  from { opacity: 0; transform: translateX(-50%) translateY(-14px); }
-  to   { opacity: 1; transform: translateX(-50%) translateY(0); }
-}
-@keyframes pulse {
-  0%, 100% { opacity: 0.55; }
-  50%       { opacity: 0.2;  }
-}
-@keyframes twinkle {
-  0%, 100% { opacity: 0.65; transform: scale(1)    rotate(0deg); }
-  50%       { opacity: 0.25; transform: scale(0.75) rotate(22deg); }
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
 }
 
-::-webkit-scrollbar { width: 0; }
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+
+  50% {
+    opacity: 0.2;
+  }
+}
+
+@keyframes twinkle {
+
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(1) rotate(0deg);
+  }
+
+  50% {
+    opacity: 0.25;
+    transform: scale(0.75) rotate(22deg);
+  }
+}
+
+::-webkit-scrollbar {
+  width: 0;
+}

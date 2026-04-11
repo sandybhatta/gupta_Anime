@@ -1,0 +1,23 @@
+.custom-cursor-container {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 48px;
+    height: 48px;
+    pointer-events: none;
+    z-index: 9999;
+    /* Shift so the tip of the arrow (defined in SVG as 2,2) is at the exact mouse point */
+    margin-left: -5px;
+    margin-top: -5px;
+}
+
+.wooden-arrow-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Ensure nothing else shows a cursor */
+* {
+    cursor: none !important;
+}

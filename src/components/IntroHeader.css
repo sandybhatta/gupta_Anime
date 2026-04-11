@@ -1,0 +1,76 @@
+.intro-header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    /* Use full height but structure content in top half */
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    padding: 10vh 4rem 0 4rem;
+    z-index: 50;
+    pointer-events: none;
+}
+
+.intro-top {
+    height: 40vh;
+    /* Space reserved for the 3D title */
+}
+
+.intro-columns {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    /* Align to the bottom of the top half */
+    color: var(--ink, #111111);
+    height: auto;
+    padding-bottom: 2vh;
+    /* Small gap before the 50% line */
+}
+
+.intro-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 25%;
+}
+
+.col-label {
+    font-family: 'Nippo Variable', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 500;
+    opacity: 0.5;
+    letter-spacing: 0.1em;
+}
+
+.col-text {
+    font-family: 'Nippo Variable', sans-serif;
+    font-size: 1.1rem;
+    line-height: 1.4;
+    font-weight: 400;
+}
+
+.intro-col.middle {
+    text-align: center;
+    align-items: center;
+}
+
+.intro-col.right {
+    text-align: right;
+    align-items: flex-end;
+}
+
+@media (max-width: 768px) {
+    .intro-header {
+        padding: 5vh 1.5rem 0 1.5rem;
+    }
+
+    .intro-columns {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 2rem;
+        height: auto;
+    }
+}

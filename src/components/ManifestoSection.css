@@ -1,0 +1,143 @@
+.manifesto-outer {
+    position: relative;
+    height: 1200vh;
+    background-color: var(--bg);
+    z-index: 10;
+}
+
+.manifesto-sticky {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: start;
+    padding-top: 0;
+}
+
+.manifesto-background-text {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    font-size: 30vw;
+    font-weight: 900;
+    color: #111;
+    opacity: 0.04;
+    white-space: nowrap;
+    pointer-events: none;
+    font-family: 'Nippo Variable', sans-serif;
+    z-index: 1;
+    will-change: transform;
+}
+
+.manifesto-track {
+    display: flex;
+    padding: 0 50vw 0 10vw;
+    gap: 0vw;
+    z-index: 2;
+    will-change: transform;
+}
+
+.manifesto-item {
+    flex-shrink: 0;
+    width: 100vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.manifesto-num {
+    font-family: 'Nippo Variable', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    margin-bottom: 2rem;
+    display: block;
+}
+
+.manifesto-heading {
+    font-size: 12rem;
+    /* Massive heading */
+    font-weight: 900;
+    line-height: 0.9;
+    margin-bottom: 4rem;
+    font-family: 'Sharpie Variable', sans-serif;
+    text-transform: uppercase;
+}
+
+.manifesto-body {
+    font-family: 'Nippo Variable', sans-serif;
+    font-size: 1.6rem;
+    line-height: 1.6;
+    opacity: 0.8;
+    max-width: 800px;
+    /* Wider body text */
+}
+
+.manifesto-header {
+    position: absolute;
+    top: 4rem;
+    left: 10vw;
+    right: 10vw;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    z-index: 3;
+}
+
+.manifesto-header-left {
+    font-size: 0.8rem;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: 0.05em;
+}
+
+.manifesto-header-right {
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+}
+
+.pill-3d-item {
+    flex-shrink: 0;
+    width: 70vw;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 0 5vw;
+}
+
+.pill-3d-canvas-wrapper {
+    width: 100%;
+    height: 70vh;
+    cursor: grab;
+}
+
+.pill-3d-canvas-wrapper:active {
+    cursor: grabbing;
+}
+
+.pill-3d-info {
+    margin-top: 2rem;
+    text-align: center;
+    max-width: 400px;
+}
+
+.pill-3d-title {
+    font-family: 'Sharpie Variable', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+}
+
+.pill-3d-body {
+    font-family: 'Nippo Variable', sans-serif;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    opacity: 0.7;
+}
