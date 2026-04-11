@@ -11,6 +11,8 @@ import FinalSphere from './components/FinalSphere';
 import IntroHeader from './components/IntroHeader';
 import WebGLTitle from './components/WebGLTitle';
 import CustomCursor from './components/CustomCursor';
+import Preloader from './components/Preloader';
+
 
 // No floating stars anymore
 
@@ -38,9 +40,11 @@ function MovingLight() {
 }
 
 export default function App() {
+  const [isLoading, setIsLoading] = React.useState(true);
   const scrollHintRef = useRef(null);
   const setProgress = useScrollStore((s) => s.setProgress);
   const setMousePos = useScrollStore((s) => s.setMousePos);
+
 
   useEffect(() => {
     const handleMouseMove = (e) => {
@@ -138,7 +142,10 @@ export default function App() {
 
   return (
     <>
+      {isLoading && <Preloader onComplete={() => setIsLoading(false)} />}
       <CustomCursor />
+
+
       {/* ── Fixed 3D scene ── */}
       <div className="canvas-fixed">
         <Canvas
